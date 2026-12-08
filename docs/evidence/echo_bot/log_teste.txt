@@ -1,7 +1,107 @@
-Hello! I'm your echo bot. Tell me something and press enter:
+*** Booting Zephyr OS build zephyr-v40402 ***
+
+Loop 0:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now enabled (type something in terminal!)
+
+Loop 1:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now disabled
+
+Loop 2:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now enabled (type something in terminal!)
+
+Loop 3:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now disabled
+
+Loop 4:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now enabled (type something in terminal!)
+
+Loop 5:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now disabled
+
+Loop 6:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now enabled (type something in terminal!)
+---- Sent utf8 encoded message: "eba\r" ----
+
+UART callback: RX_RDY
+Data (HEX): 65 62 61 0D 
+Data (ASCII): eba.
+
+Loop 7:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now disabled
+
+Loop 8:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now enabled (type something in terminal!)
+---- Sent utf8 encoded message: "ebaaaaaaaaaaaaaaaaaaaaaaaaa\r" ----
+
+UART callback: RX_RDY
+Data (HEX): 65 62 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 61 0D 
+Data (ASCII): ebaaaaaaaaaaaaaaaaaaaaaaaaa.
+
+Loop 9:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now disabled
+
+Loop 10:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now enabled (type something in terminal!)
 ---- Sent utf8 encoded message: "\r" ----
----- Sent utf8 encoded message: "alo\r" ----
-Echo: alo
----- Sent utf8 encoded message: "aloooooooooooooooooooooooooooooooooooo\r" ----
-Echo: alooooooooooooooooooooooooooooo
----- Closed serial port COM13 due to disconnection from the machine ----
+
+UART callback: RX_RDY
+Data (HEX): 0D 
+Data (ASCII): .
+
+Loop 11:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now disabled
+
+Loop 12:
+Sending 3 packets
+Packet: 0
+Packet: 1
+Packet: 2
+RX is now enabled (type something in terminal!)

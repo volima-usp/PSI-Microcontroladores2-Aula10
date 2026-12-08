@@ -92,24 +92,32 @@ Adicionar arquivos (diagrama completo e o código-base para geração do diagram
 
 ## 4.1 Descrição do Funcionamento
 
-Descrever o comportamento esperado de forma textual, especialmente com a alternância TX/RX.
-Link usado como referência:
-[https://docs.zephyrproject.org/latest/samples/drivers/uart/async_api/README.html](https://docs.zephyrproject.org/latest/samples/drivers/uart/async_api/README.html)
+A aplicação **Async API** utiliza a interface assíncrona de UART do Zephyr RTOS (`uart_tx` e `uart_rx_enable`), projetada para transferir blocos de dados diretamente entre a memória e o periférico (via DMA ou *ring buffers* gerenciados pelo driver) com mínima intervenção da CPU.
+
+O fluxo de execução opera em um ciclo periódico de 5 segundos alternando entre transmissão e recepção:
+1. **Fase de Transmissão (TX):** A *thread* principal dispara o envio assíncrono de 3 pacotes de tamanho fixo (`uart_tx`) e aguarda em um semáforo (`tx_done`). Quando o hardware conclui o envio, o *callback* recebe o evento `UART_TX_DONE` e libera a *thread*.
+2. **Fase de Recepção (RX):** Em seguida, a recepção assíncrona é habilitada (`uart_rx_enable`) com um *buffer* e um tempo limite (*timeout*) de inatividade. À medida que bytes chegam, o *callback* dispara o evento `UART_RX_RDY`, imprimindo os dados recebidos em formatos hexadecimal (HEX) e ASCII. Quando o *buffer* enche ou o *timeout* expira, ocorre o evento `UART_RX_DISABLED`, encerrando a janela de escuta e aguardando o próximo ciclo de 5 segundos.
 
 ## 4.2 Casos de Teste Planejados (TDD)
 
 ### CT1 – Transmissão de pacotes a cada 5s
+- **Entrada:** Inicialização do firmware com interface UART configurada em modo assíncrono.
+- **Saída esperada:** Log no console exibindo `Loop X:`, `Sending 3 packets (packet size: 5)` seguido de `Packet: 0`, `Packet: 1` e `Packet: 2`.
+- **Critério de Aceitação:** Todos os 3 pacotes devem ser transmitidos integralmente sem perda de bytes e o evento `UART_TX_DONE` deve ser acionado ao final da rajada.
 
 ### CT2 – Recepção
+- **Entrada:** Envio de uma sequência de bytes (ex: `"Hello"` ou retorno via *loopback*) durante a janela em que `RX is now enabled`.
+- **Saída esperada:** Disparo do evento `UART callback: RX_RDY` exibindo os bytes correspondentes em hexadecimal (`Data (HEX): 48 65 6C 6C 6F`) e texto (`Data (ASCII): Hello`).
+- **Critério de Aceitação:** Os dados recebidos devem corresponder exatamente aos bytes transmitidos na entrada, encerrando a janela de recepção com `UART_RX_DISABLED` após o *timeout* ou preenchimento do *buffer*.
 
 ### CT3 – Verificação de timing dos 5s
-
-(Adicionar mais casos se necessário.)
+- **Entrada:** Execução contínua da aplicação por pelo menos 3 ciclos completos (`Loop 0`, `Loop 1`, `Loop 2`), monitorando os *timestamps* do terminal serial.
+- **Saída esperada:** Intervalo aproximado de 5 segundos entre o término da janela de RX de um ciclo e o início da transmissão (`Loop N:`) do ciclo seguinte.
+- **Critério de Aceitação:** O atraso controlado por `k_sleep(K_SECONDS(5))` deve manter a periodicidade esperada sem travamentos ou bloqueios indefinidos nos semáforos de sincronização.
 
 ## 4.3 Implementação
-
-* Arquivos modificados:
-* Motivos/Justificativas:
+- **Arquivos modificados:** `src/main.c`, `zephyr/prj.conf`, `zephyr/app.overlay` (se aplicável).
+- **Motivos/Justificativas:** Habilitação da API assíncrona de UART (`CONFIG_UART_ASYNC_API=y`) e uso de eventos de *callback* (`UART_TX_DONE`, `UART_RX_RDY`, `UART_RX_DISABLED`) sincronizados via semáforos do kernel (`k_sem`) para gerenciar a alternância entre TX e RX sem *polling* ativo da CPU.
 
 ## 4.4 Evidências de Funcionamento
 
