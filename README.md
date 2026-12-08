@@ -7,7 +7,7 @@ Atividade: Comunicação UART
 
 * Dupla:
 
-  * Integrante 1:
+  * Integrante 1: Vitor Oliveira Lima
   * Integrante 2:
 
 * Objetivo: implementar, testar e documentar aplicações de comunicação UART baseadas nos exemplos oficiais “echo_bot” e “async_api”, utilizando desenvolvimento orientado a testes, diagramas de sequência D2 e registro de evidências.
@@ -40,21 +40,29 @@ Link usado como referência:
 
 ### CT1 – Eco básico
 
-* Entrada:
-* Saída esperada:
-* Critério de Aceitação:
+* Entrada: uma palavra qualquer
+* Saída esperada: a mesma palavra qualquer
+* Critério de Aceitação: a mesma palavra criada devolvida no terminal
 
 ### CT2 – Linha vazia
+* Entrada: nada.
+* Saída esperada: nada de volta, já que ele não considera o "\r" um caractere.
+* Critério de Aceitação: sem echo de volta.
+
 
 ### CT3 – Linha longa
+* Entrada: uma linha muito longa.
+* Saída esperada: uma linha cortada, visto que o tamanho do buffer "corta" a mensagem.
+* Critério de Aceitação: mensagem menor que a original.
 
-(Adicionar mais casos se necessário.)
 
 ## 3.3 Implementação
-
-* Arquivo(s) modificados:
-* Justificativa das alterações:
-
+- **Arquivo(s) modificados:** `src/main.c`, `zephyr/prj.conf`, `platformio.ini`
+- **Justificativa das alterações:**
+  - `platformio.ini`: Configuração do ambiente para a placa `frdm_kl25z` com `framework = zephyr` e `monitor_speed = 115200`.
+  - `zephyr/prj.conf`: Habilitação do subsistema serial (`CONFIG_SERIAL=y`) e do modo orientado a interrupções (`CONFIG_UART_INTERRUPT_DRIVEN=y`).
+  - `src/main.c`: Implementação do *callback* de interrupção RX (`serial_cb`) atrelado ao nó `zephyr_console` (UART0 via OpenSDA), utilizando uma fila de mensagens (`k_msgq`) com tamanho `MSG_SIZE = 32` para desacoplar a recepção em ISR da transmissão em *polling* (`uart_poll_out`) na *thread* principal.
+  
 ## 3.4 Evidências de Funcionamento
 
 Salvar evidências em `docs/evidence/echo_bot/`.
